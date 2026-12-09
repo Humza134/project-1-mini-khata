@@ -25,6 +25,6 @@
 
 ## My rules (add 3 to 5 of your own)
 Write rules about HOW AI should work, not new features.
--
--
--
+- Keep the code simple, readable, and beginner-friendly
+- Do not add features outside the approved specification
+- Report test results honestly, including failed tests
