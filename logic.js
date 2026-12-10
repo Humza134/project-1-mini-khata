@@ -1,9 +1,15 @@
 function normalizePhone(phone) {
-  return phone.replace(/[\s-]/g, "").replace(/^(?:\+92|0092)(\d{10})$/, "0$1");
+  return typeof phone === "string"
+    ? phone.replace(/[\s-]/g, "").replace(/^(?:\+92|0092)(\d{10})$/, "0$1")
+    : "";
 }
 
-function createKhata() {
+function createKhata(savedData) {
   const customers = Object.create(null);
+  for (const [phone, customer] of Object.entries(savedData?.customers ?? {})) {
+    customers[phone] = { ...customer };
+  }
+  const transactions = (savedData?.transactions ?? []).map((transaction) => ({ ...transaction }));
 
   function addCustomer({ name, phone, limit }) {
     const customerName = typeof name === "string" ? name.trim() : "";
@@ -11,7 +17,7 @@ function createKhata() {
       return { ok: false, error: "Enter a customer name." };
     }
 
-    const phoneKey = typeof phone === "string" ? normalizePhone(phone) : "";
+    const phoneKey = normalizePhone(phone);
     if (!phoneKey) {
       return { ok: false, error: "Enter a phone number." };
     }
@@ -29,5 +35,68 @@ function createKhata() {
     return { ok: true };
   }
 
-  return { addCustomer };
+  function getBalance(phone) {
+    const phoneKey = normalizePhone(phone);
+    let balance = 0;
+    for (const transaction of transactions) {
+      if (transaction.phone === phoneKey) {
+        balance += transaction.type === "payment" ? -transaction.amount : transaction.amount;
+      }
+    }
+    return balance;
+  }
+
+  function addUdhaar(phone, amount, date) {
+    const phoneKey = normalizePhone(phone);
+    const customer = customers[phoneKey];
+    if (!customer) {
+      return { ok: false, error: "No customer found for this phone number." };
+    }
+
+    const wholeRupees = typeof amount === "string" ? Number(amount) : amount;
+    if (!Number.isSafeInteger(wholeRupees) || wholeRupees <= 0) {
+      return { ok: false, error: "Enter a positive whole-rupee udhaar amount." };
+    }
+
+    if (wholeRupees > customer.limit - getBalance(phoneKey)) {
+      return { ok: false, error: "This amount would exceed the customer's udhaar limit." };
+    }
+
+    transactions.push({ phone: phoneKey, type: "udhaar", amount: wholeRupees, date });
+    return { ok: true };
+  }
+
+  function addPayment(phone, amount, date) {
+    const phoneKey = normalizePhone(phone);
+    if (!customers[phoneKey]) {
+      return { ok: false, error: "No customer found for this phone number." };
+    }
+
+    const wholeRupees = typeof amount === "string" ? Number(amount) : amount;
+    if (!Number.isSafeInteger(wholeRupees) || wholeRupees <= 0) {
+      return { ok: false, error: "Enter a positive whole-rupee payment amount." };
+    }
+
+    if (wholeRupees > getBalance(phoneKey)) {
+      return { ok: false, error: "This payment exceeds the customer's balance." };
+    }
+
+    transactions.push({ phone: phoneKey, type: "payment", amount: wholeRupees, date });
+    return { ok: true };
+  }
+
+  function getCustomers() {
+    return Object.entries(customers).map(([phone, { name }]) => ({ name, phone }));
+  }
+
+  function getData() {
+    return {
+      customers: Object.fromEntries(
+        Object.entries(customers).map(([phone, customer]) => [phone, { ...customer }]),
+      ),
+      transactions: transactions.map((transaction) => ({ ...transaction })),
+    };
+  }
+
+  return { addCustomer, addUdhaar, addPayment, getBalance, getCustomers, getData };
 }

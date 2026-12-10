@@ -1,8 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Mini Khata</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Khata</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+    form { display: grid; gap: .5rem; margin-bottom: 1.5rem; }
+    input, select, button { font: inherit; padding: .4rem; }
+    button { justify-self: start; cursor: pointer; }
+    [data-error="true"] { color: #9c1826; }
+  </style>
+</head>
 <body>
   <h1>Mini Khata</h1>
-  <p>Not built yet. Write the specs first.</p>
+  <p id="storage-feedback" role="status" data-error="true" hidden></p>
+  <h2>Add a customer</h2>
+  <form id="customer-form" novalidate>
+    <label for="customer-name">Name</label>
+    <input id="customer-name" type="text" required>
+    <label for="customer-phone">Phone number</label>
+    <input id="customer-phone" type="tel" required>
+    <label for="customer-limit">Udhaar limit (Rs)</label>
+    <input id="customer-limit" type="number" min="1" step="1" required>
+    <button type="submit">Add customer</button>
+  </form>
+  <p id="customer-feedback" role="status"></p>
+
+  <h2>Record a transaction</h2>
+  <form id="transaction-form" novalidate>
+    <label for="transaction-customer">Customer</label>
+    <select id="transaction-customer" required>
+      <option value="">Select a customer</option>
+    </select>
+    <label for="transaction-type">Type</label>
+    <select id="transaction-type">
+      <option value="udhaar">Udhaar</option>
+      <option value="payment">Payment</option>
+    </select>
+    <label for="transaction-amount">Amount (Rs)</label>
+    <input id="transaction-amount" type="number" min="1" step="1" required>
+    <button type="submit">Record transaction</button>
+  </form>
+  <p id="transaction-feedback" role="status"></p>
+
+  <h2>Customer balances</h2>
+  <p id="empty-balances">No customers yet.</p>
+  <ul id="customer-balances"></ul>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>
