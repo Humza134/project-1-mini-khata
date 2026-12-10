@@ -19,7 +19,7 @@ Help a small shopkeeper in Karachi replace a paper khata and see how much each c
 - R5: Accept a payment up to the full balance. Refuse any payment greater than the balance.
 - R6: Show a clear reason when an entry is refused. Leave customer records, transactions, and balances as they were.
 - R7: Restore customers and transactions after a page refresh so the same balances are shown.
-- R8: A customer cannot receive more than Rs 2,000 in total udhaar per day. Exactly Rs 2,000 is allowed. Payments do not reset the daily udhaar limit. All existing rules remain applicable.
+- R8: A customer's udhaar limit cannot exceed Rs 50,000. Exactly Rs 50,000 is allowed. Any higher limit must be refused with a clear error message. All existing rules remain applicable.
 
 ## Edge cases
 
@@ -33,4 +33,4 @@ Help a small shopkeeper in Karachi replace a paper khata and see how much each c
 
 ## Change log
 - Version 1: first version
-- Version 2: Added R8 to enforce a daily udhaar limit of Rs 2,000 per customer.
+- Version 2: Added R8 to enforce a maximum customer credit limit of Rs 50,000.

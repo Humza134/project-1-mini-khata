@@ -19,13 +19,12 @@
 - `addUdhaar(phone, amount, date)` and `addPayment(phone, amount, date)` use the same phone normalization to locate the customer. They validate the amount and enforce the limit or balance before recording the transaction (R2–R6).
 - `getBalance(phone)` uses the same phone lookup and totals the customer's udhaar minus payments (R3).
 - All three add functions return `{ ok: true }` on success or `{ ok: false, error: "clear message" }` on refusal. The UI shows the reason and saves only accepted changes (R6, R7).
-- R8: Before recording new udhaar, calculate the customer's total accepted udhaar for the same date. Reject the transaction if the daily total exceeds Rs 2,000. Payments do not reduce the daily udhaar total. Continue enforcing the customer's overall outstanding balance limit.
+- R8: In addCustomer(), reject udhaar limits above Rs 50,000 before saving the customer.
 
 ## How we will test
 
 - Open `tests.html` and run the existing tests. T3 covers duplicates (R1), T4 covers invalid amounts (R2), T1, T2, and T8 cover balances (R3), T5 and T6 cover the limit (R4), T7 covers overpayment (R5), and T6 checks that refusal preserves the balance (R6).
 - In the app, use made-up customer details to check equivalent phone formats, missing customer details, invalid limits, and blank, zero, negative, and fractional transaction amounts (R1, R2).
 - Use two customers to check separate balances. Pay one balance in full, try a refused entry, and check the message and balances. Refresh and confirm that accepted entries are still reflected and refused entries are absent (R3, R5–R7).
-- T9: Accept total daily udhaar of exactly Rs 2,000.
-- T10: Refuse daily udhaar above Rs 2,000 and keep the balance unchanged.
-- Manually verify that payments do not reset the daily limit and that each customer and each new day has a separate daily allowance.
+- T9: Accept a customer with a credit limit of Rs 50,000.
+- T10: Refuse a customer with a credit limit of Rs 50,001.

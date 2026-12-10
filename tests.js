@@ -29,3 +29,20 @@ test("T8 (R3) Two customers have separate balances", () => {
 
 // MY TESTS (write these after the client change)
 // test("T9 (R8) ...", () => { ... });
+test("T9 (R8) Credit limit of Rs 50,000 is accepted", () => {
+  const k = createKhata();
+  accepted(k.addCustomer({
+    name: "Ahmed",
+    phone: "0300-1",
+    limit: 50000
+  }));
+});
+
+test("T10 (R8) Credit limit above Rs 50,000 is refused", () => {
+  const k = createKhata();
+  refused(k.addCustomer({
+    name: "Ahmed",
+    phone: "0300-1",
+    limit: 50001
+  }));
+});
